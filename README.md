@@ -13,6 +13,7 @@ Node.js 24 以上と pnpm が必要。初回だけ `pnpm install` を実行す�
 | デモの HTML を作る | `pnpm demo` → `apps/web/dist-demo/index.html` を開く |
 | 開発する | `pnpm dev` |
 | 型検査とテスト | `pnpm check` |
+| 画面操作のテスト（Edge を使う） | `pnpm e2e` |
 | 業務モデルの検査 | `pnpm model` |
 
 依存パッケージは、公開から7日以上たった版だけを使う。設定は `pnpm-workspace.yaml`、考え方は `../CLAUDE.md` にある。

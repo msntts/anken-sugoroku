@@ -11,6 +11,7 @@
     "dev": "pnpm --parallel --filter @anken/server --filter @anken/web dev",
     "demo": "pnpm --filter @anken/web build:demo",
     "test": "pnpm -r test",
+    "e2e": "pnpm --filter @anken/web e2e",
     "typecheck": "pnpm -r typecheck",
     "check": "pnpm typecheck && pnpm test",
     "model": "python -X utf8 ../.claude/skills/story-loop/scripts/check_model.py domain/model.json --approved domain/approved.json"

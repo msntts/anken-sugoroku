@@ -1,379 +1,55 @@
 {
-  "board": {
-    "width": 1500,
-    "height": 1100
-  },
+  "board": {"width": 1640, "height": 1120},
   "initialSquareId": 0,
   "squares": [
-    {
-      "id": 0,
-      "x": 10,
-      "y": 40,
-      "width": 240,
-      "height": 135,
-      "content": "START",
-      "color": "#ffffff",
-      "backgroundColor": "#2f5d8a"
-    },
-    {
-      "id": 1,
-      "x": 10,
-      "y": 240,
-      "width": 240,
-      "height": 135,
-      "content": "計画合意に向け活動中",
-      "color": "#ffffff",
-      "backgroundColor": "#2f7d5b"
-    },
-    {
-      "id": 2,
-      "x": 460,
-      "y": 40,
-      "width": 240,
-      "height": 540,
-      "content": "オンスケ（予定よりも進んでいる場合もここ）",
-      "color": "#ffffff",
-      "backgroundColor": "#2f7d5b"
-    },
-    {
-      "id": 3,
-      "x": 810,
-      "y": 140,
-      "width": 240,
-      "height": 135,
-      "content": "問い合わせ対応があるかも",
-      "color": "#ffffff",
-      "backgroundColor": "#2f7d5b"
-    },
-    {
-      "id": 4,
-      "x": 160,
-      "y": 440,
-      "width": 240,
-      "height": 135,
-      "content": "計画合意に向けた活動ができていない（自責）",
-      "color": "#2a2416",
-      "backgroundColor": "#f3cf5b"
-    },
-    {
-      "id": 5,
-      "x": 10,
-      "y": 640,
-      "width": 240,
-      "height": 135,
-      "content": "計画合意に向けた活動ができていない（他責）",
-      "color": "#2a2416",
-      "backgroundColor": "#f3cf5b"
-    },
-    {
-      "id": 6,
-      "x": 310,
-      "y": 640,
-      "width": 240,
-      "height": 135,
-      "content": "計画未合意だが作業中",
-      "color": "#2a2416",
-      "backgroundColor": "#f3cf5b"
-    },
-    {
-      "id": 7,
-      "x": 810,
-      "y": 340,
-      "width": 240,
-      "height": 135,
-      "content": "計画より遅延しているがキャッチアップできると予想",
-      "color": "#2a2416",
-      "backgroundColor": "#f3cf5b"
-    },
-    {
-      "id": 8,
-      "x": 1010,
-      "y": 540,
-      "width": 240,
-      "height": 135,
-      "content": "業務遂行に向けた活動ができていない（自責）",
-      "color": "#2a2416",
-      "backgroundColor": "#f3cf5b"
-    },
-    {
-      "id": 9,
-      "x": 810,
-      "y": 740,
-      "width": 240,
-      "height": 135,
-      "content": "業務遂行に向けた活動ができていない（他責）",
-      "color": "#2a2416",
-      "backgroundColor": "#f3cf5b"
-    },
-    {
-      "id": 10,
-      "x": 1210,
-      "y": 240,
-      "width": 240,
-      "height": 135,
-      "content": "対応を計画中",
-      "color": "#2a2416",
-      "backgroundColor": "#f3cf5b"
-    },
-    {
-      "id": 11,
-      "x": 1210,
-      "y": 40,
-      "width": 240,
-      "height": 135,
-      "content": "GOAL",
-      "color": "#ffffff",
-      "backgroundColor": "#2f5d8a"
-    },
-    {
-      "id": 12,
-      "x": 360,
-      "y": 940,
-      "width": 720,
-      "height": 135,
-      "content": "問題が発生し計画の見直しが必要",
-      "color": "#ffffff",
-      "backgroundColor": "#b8402f"
-    }
+    {"id": 0, "x": 50, "y": 50, "width": 250, "height": 140, "content": "START", "color": "#ffffff", "backgroundColor": "#2f5d8a"},
+    {"id": 1, "x": 130, "y": 255, "width": 250, "height": 140, "content": "計画合意に向け活動中", "color": "#ffffff", "backgroundColor": "#2f7d5b"},
+    {"id": 2, "x": 600, "y": 320, "width": 340, "height": 300, "content": "オンスケ（予定よりも進んでいる場合もここ）", "color": "#ffffff", "backgroundColor": "#2f7d5b"},
+    {"id": 3, "x": 1070, "y": 220, "width": 250, "height": 140, "content": "問い合わせ対応があるかも", "color": "#ffffff", "backgroundColor": "#2f7d5b"},
+    {"id": 4, "x": 280, "y": 460, "width": 250, "height": 140, "content": "計画合意に向けた活動ができていない（自責）", "color": "#2a2416", "backgroundColor": "#f3cf5b"},
+    {"id": 5, "x": 30, "y": 700, "width": 250, "height": 140, "content": "計画合意に向けた活動ができていない（他責）", "color": "#2a2416", "backgroundColor": "#f3cf5b"},
+    {"id": 6, "x": 350, "y": 730, "width": 250, "height": 140, "content": "計画未合意だが作業中", "color": "#2a2416", "backgroundColor": "#f3cf5b"},
+    {"id": 7, "x": 1030, "y": 602, "width": 250, "height": 140, "content": "計画より遅延しているがキャッチアップできると予想", "color": "#2a2416", "backgroundColor": "#f3cf5b"},
+    {"id": 8, "x": 1365, "y": 510, "width": 250, "height": 140, "content": "業務遂行に向けた活動ができていない（自責）", "color": "#2a2416", "backgroundColor": "#f3cf5b"},
+    {"id": 9, "x": 1010, "y": 792, "width": 250, "height": 140, "content": "業務遂行に向けた活動ができていない（他責）", "color": "#2a2416", "backgroundColor": "#f3cf5b"},
+    {"id": 10, "x": 1365, "y": 312, "width": 250, "height": 140, "content": "対応を計画中", "color": "#2a2416", "backgroundColor": "#f3cf5b"},
+    {"id": 11, "x": 1345, "y": 45, "width": 250, "height": 140, "content": "GOAL", "color": "#ffffff", "backgroundColor": "#2f5d8a"},
+    {"id": 12, "x": 420, "y": 980, "width": 1190, "height": 120, "content": "問題が発生し計画の見直しが必要", "color": "#ffffff", "backgroundColor": "#b8402f"}
   ],
   "lines": [
-    {
-      "sourceId": 0,
-      "sourcePoint": "bottom",
-      "targetId": 1,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 1,
-      "sourcePoint": "right",
-      "targetId": 2,
-      "targetPoint": "left",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 1,
-      "sourcePoint": "bottom",
-      "targetId": 4,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 1,
-      "sourcePoint": "bottom",
-      "targetId": 5,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 2,
-      "sourcePoint": "right",
-      "targetId": 3,
-      "targetPoint": "left",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 2,
-      "sourcePoint": "right",
-      "targetId": 7,
-      "targetPoint": "left",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 2,
-      "sourcePoint": "right",
-      "targetId": 8,
-      "targetPoint": "left",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 2,
-      "sourcePoint": "bottom",
-      "targetId": 9,
-      "targetPoint": "left",
-      "connectType": "curve"
-    },
-    {
-      "sourceId": 2,
-      "sourcePoint": "right",
-      "targetId": 11,
-      "targetPoint": "left",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 2,
-      "sourcePoint": "bottom",
-      "targetId": 12,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 3,
-      "sourcePoint": "right",
-      "targetId": 10,
-      "targetPoint": "top",
-      "connectType": "curve"
-    },
-    {
-      "sourceId": 3,
-      "sourcePoint": "top",
-      "targetId": 11,
-      "targetPoint": "left",
-      "connectType": "curve"
-    },
-    {
-      "sourceId": 4,
-      "sourcePoint": "top",
-      "targetId": 1,
-      "targetPoint": "bottom",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 4,
-      "sourcePoint": "bottom",
-      "targetId": 5,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 5,
-      "sourcePoint": "top",
-      "targetId": 1,
-      "targetPoint": "bottom",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 5,
-      "sourcePoint": "top",
-      "targetId": 4,
-      "targetPoint": "bottom",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 5,
-      "sourcePoint": "right",
-      "targetId": 6,
-      "targetPoint": "left",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 6,
-      "sourcePoint": "top",
-      "targetId": 2,
-      "targetPoint": "left",
-      "connectType": "curve"
-    },
-    {
-      "sourceId": 7,
-      "sourcePoint": "left",
-      "targetId": 2,
-      "targetPoint": "right",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 7,
-      "sourcePoint": "bottom",
-      "targetId": 8,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 7,
-      "sourcePoint": "bottom",
-      "targetId": 9,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 8,
-      "sourcePoint": "left",
-      "targetId": 2,
-      "targetPoint": "right",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 8,
-      "sourcePoint": "top",
-      "targetId": 7,
-      "targetPoint": "bottom",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 8,
-      "sourcePoint": "bottom",
-      "targetId": 9,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 8,
-      "sourcePoint": "right",
-      "targetId": 10,
-      "targetPoint": "bottom",
-      "connectType": "curve"
-    },
-    {
-      "sourceId": 8,
-      "sourcePoint": "bottom",
-      "targetId": 12,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 9,
-      "sourcePoint": "left",
-      "targetId": 2,
-      "targetPoint": "bottom",
-      "connectType": "curve"
-    },
-    {
-      "sourceId": 9,
-      "sourcePoint": "top",
-      "targetId": 7,
-      "targetPoint": "bottom",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 9,
-      "sourcePoint": "top",
-      "targetId": 8,
-      "targetPoint": "bottom",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 9,
-      "sourcePoint": "bottom",
-      "targetId": 12,
-      "targetPoint": "top",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 10,
-      "sourcePoint": "left",
-      "targetId": 2,
-      "targetPoint": "right",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 10,
-      "sourcePoint": "bottom",
-      "targetId": 8,
-      "targetPoint": "right",
-      "connectType": "curve"
-    },
-    {
-      "sourceId": 10,
-      "sourcePoint": "top",
-      "targetId": 11,
-      "targetPoint": "bottom",
-      "connectType": "direct"
-    },
-    {
-      "sourceId": 12,
-      "sourcePoint": "top",
-      "targetId": 2,
-      "targetPoint": "bottom",
-      "connectType": "direct"
-    }
+    {"sourceId": 0, "sourcePoint": "bottom", "targetId": 1, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 1, "sourcePoint": "right", "targetId": 2, "targetPoint": "left", "connectType": "direct"},
+    {"sourceId": 1, "sourcePoint": "bottom", "targetId": 4, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 1, "sourcePoint": "bottom", "targetId": 5, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 2, "sourcePoint": "right", "targetId": 3, "targetPoint": "left", "connectType": "direct"},
+    {"sourceId": 2, "sourcePoint": "right", "targetId": 7, "targetPoint": "left", "connectType": "direct"},
+    {"sourceId": 2, "sourcePoint": "right", "targetId": 8, "targetPoint": "left", "connectType": "direct"},
+    {"sourceId": 2, "sourcePoint": "bottom", "targetId": 9, "targetPoint": "left", "connectType": "curve"},
+    {"sourceId": 2, "sourcePoint": "top", "targetId": 11, "targetPoint": "left", "connectType": "curve"},
+    {"sourceId": 2, "sourcePoint": "bottom", "targetId": 12, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 3, "sourcePoint": "right", "targetId": 10, "targetPoint": "left", "connectType": "direct"},
+    {"sourceId": 3, "sourcePoint": "right", "targetId": 11, "targetPoint": "bottom", "connectType": "curve"},
+    {"sourceId": 4, "sourcePoint": "top", "targetId": 1, "targetPoint": "bottom", "connectType": "direct"},
+    {"sourceId": 4, "sourcePoint": "bottom", "targetId": 5, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 5, "sourcePoint": "top", "targetId": 1, "targetPoint": "bottom", "connectType": "direct"},
+    {"sourceId": 5, "sourcePoint": "top", "targetId": 4, "targetPoint": "bottom", "connectType": "direct"},
+    {"sourceId": 5, "sourcePoint": "right", "targetId": 6, "targetPoint": "left", "connectType": "direct"},
+    {"sourceId": 6, "sourcePoint": "top", "targetId": 2, "targetPoint": "bottom", "connectType": "direct"},
+    {"sourceId": 7, "sourcePoint": "left", "targetId": 2, "targetPoint": "right", "connectType": "direct"},
+    {"sourceId": 7, "sourcePoint": "right", "targetId": 8, "targetPoint": "left", "connectType": "direct"},
+    {"sourceId": 7, "sourcePoint": "bottom", "targetId": 9, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 8, "sourcePoint": "left", "targetId": 2, "targetPoint": "right", "connectType": "direct"},
+    {"sourceId": 8, "sourcePoint": "left", "targetId": 7, "targetPoint": "right", "connectType": "direct"},
+    {"sourceId": 8, "sourcePoint": "bottom", "targetId": 9, "targetPoint": "right", "connectType": "curve"},
+    {"sourceId": 8, "sourcePoint": "top", "targetId": 10, "targetPoint": "bottom", "connectType": "direct"},
+    {"sourceId": 8, "sourcePoint": "bottom", "targetId": 12, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 9, "sourcePoint": "left", "targetId": 2, "targetPoint": "bottom", "connectType": "curve"},
+    {"sourceId": 9, "sourcePoint": "top", "targetId": 7, "targetPoint": "bottom", "connectType": "direct"},
+    {"sourceId": 9, "sourcePoint": "right", "targetId": 8, "targetPoint": "bottom", "connectType": "curve"},
+    {"sourceId": 9, "sourcePoint": "bottom", "targetId": 12, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 10, "sourcePoint": "left", "targetId": 2, "targetPoint": "right", "connectType": "direct"},
+    {"sourceId": 10, "sourcePoint": "bottom", "targetId": 8, "targetPoint": "top", "connectType": "direct"},
+    {"sourceId": 10, "sourcePoint": "top", "targetId": 11, "targetPoint": "bottom", "connectType": "direct"},
+    {"sourceId": 12, "sourcePoint": "top", "targetId": 2, "targetPoint": "bottom", "connectType": "direct"}
   ]
 }

@@ -2,9 +2,10 @@ import { Children, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext, DragOverlay, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors,
 } from "@dnd-kit/core";
-import type { BoardView, ConnectorPoint, GameApi, Line, Piece, Square } from "@anken/core";
+import type { BoardView, GameApi, Piece, Square } from "@anken/core";
 import { plainText, safeHtml } from "../html.ts";
 import type { Settings } from "../settings.ts";
+import { Landscape } from "./Landscape.tsx";
 import { PieceCar, pieceName } from "./PieceCar.tsx";
 
 interface Props {
@@ -20,7 +21,8 @@ export function Board({ api, board, settings, selectedId, onSelect, onMove }: Pr
   const { config, pieces } = board;
   const viewport = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  /** pad は、盤面の外側に見せる風景の幅（盤面の座標） */
+  const [{ scale, padX, padY }, setView] = useState({ scale: 1, padX: 0, padY: 0 });
   const [dragging, setDragging] = useState<string | null>(null);
   const dropped = useRef<string | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -28,9 +30,13 @@ export function Board({ api, board, settings, selectedId, onSelect, onMove }: Pr
   useLayoutEffect(() => {
     const element = viewport.current!;
     const measure = () => {
-      if (!settings.fit) return setScale(1);
-      const s = Math.min(element.clientWidth / config.board.width, element.clientHeight / config.board.height, 1.4);
-      setScale(Math.max(s, 0.4));
+      // 端数を切り捨てないと、1px 足りずにスクロールバーが出る
+      const box = element.getBoundingClientRect();
+      const [w, h] = [Math.floor(box.width), Math.floor(box.height)];
+      const fit = Math.min(w / config.board.width, h / config.board.height, 1.4);
+      const scale = settings.fit ? Math.max(fit, 0.45) : 1;
+      const pad = (view: number, size: number) => Math.max(0, Math.floor(view - size * scale) / 2 / scale);
+      setView({ scale, padX: pad(w, config.board.width), padY: pad(h, config.board.height) });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -41,7 +47,7 @@ export function Board({ api, board, settings, selectedId, onSelect, onMove }: Pr
   useMoveAnimation(surface, board, settings.animation, dropped);
 
   // 縮めて全体を見せるときも、文字は小さくなりすぎないようにする
-  const fontSize = settings.fontSize * Math.min(1.3, Math.max(1, 1 / scale));
+  const fontSize = settings.fontSize * Math.min(1.7, Math.max(1, 1 / scale));
   const active = pieces.find((p) => p.id === dragging);
 
   return (
@@ -58,10 +64,10 @@ export function Board({ api, board, settings, selectedId, onSelect, onMove }: Pr
       }}
     >
       <div className="viewport" ref={viewport}>
-        <div className="surface-size" style={{ width: config.board.width * scale, height: config.board.height * scale }}>
+        <div className="surface-size" style={{ width: (config.board.width + padX * 2) * scale, height: (config.board.height + padY * 2) * scale }}>
           <div className="surface" ref={surface}
-            style={{ width: config.board.width, height: config.board.height, transform: `scale(${scale})`, fontSize }}>
-            <Lines squares={config.squares} lines={config.lines} width={config.board.width} height={config.board.height} />
+            style={{ width: config.board.width, height: config.board.height, left: padX * scale, top: padY * scale, transform: `scale(${scale})`, fontSize }}>
+            <Landscape squares={config.squares} lines={config.lines} width={config.board.width} height={config.board.height} />
             {config.squares.map((square) => (
               <SquareView key={square.id} square={square} html={settings.html} dragging={dragging !== null}>
                 {pieces.filter((p) => p.squareId === square.id).map((p) => (
@@ -79,8 +85,10 @@ export function Board({ api, board, settings, selectedId, onSelect, onMove }: Pr
   );
 }
 
-const CAR_MAX = 88;
+const CAR_MAX = 104;
 const CAR_MIN = 26;
+/** 駒の場所として残す高さ */
+const PIECES_MIN = 56;
 /** マスの中に全部の駒が見える、いちばん大きい車の幅 */
 function fitCar(width: number, height: number, count: number): number {
   for (let w = CAR_MAX; w > CAR_MIN; w -= 2) {
@@ -100,6 +108,10 @@ function SquareView({ square, html, dragging, children }: {
   const [carWidth, setCarWidth] = useState(CAR_MAX);
   // 文字の量や大きさで空きが変わるので、描いたあとの大きさで決める
   useLayoutEffect(() => {
+    // 長い名前で駒の場所がなくなるときだけ、見出しを小さくする
+    const heading = box.current!.previousElementSibling as HTMLElement;
+    heading.style.fontSize = "";
+    for (let size = 0.95; size >= 0.65 && box.current!.clientHeight < PIECES_MIN; size -= 0.05) heading.style.fontSize = `${size}em`;
     setCarWidth(fitCar(box.current!.clientWidth - 12, box.current!.clientHeight - 10, count));
   });
   const safe = useMemo(() => (html ? safeHtml(square.content) : null), [html, square.content]);
@@ -108,8 +120,8 @@ function SquareView({ square, html, dragging, children }: {
       className={`square${isOver ? " over" : ""}${dragging ? " target" : ""}`}
       style={{
         left: square.x, top: square.y, width: square.width, height: square.height,
-        color: square.color, backgroundColor: square.backgroundColor,
-      }}>
+        "--square": square.backgroundColor, "--square-ink": square.color,
+      } as React.CSSProperties}>
       {safe === null ? <h3>{square.content}</h3> : <h3 dangerouslySetInnerHTML={{ __html: safe }} />}
       <div className="pieces" ref={box} style={{ "--car": `${carWidth}px`, overflow: carWidth === CAR_MIN ? "auto" : "hidden" } as React.CSSProperties}>{children}</div>
     </section>
@@ -126,38 +138,6 @@ function PieceView({ piece, api, selected, onSelect }: {
       onClick={() => onSelect(piece.id)} {...listeners}>
       <PieceCar piece={piece} api={api} />
     </button>
-  );
-}
-
-const anchor = (s: Square, p: ConnectorPoint): [number, number] =>
-  p === "top" ? [s.x + s.width / 2, s.y]
-  : p === "bottom" ? [s.x + s.width / 2, s.y + s.height]
-  : p === "left" ? [s.x, s.y + s.height / 2]
-  : [s.x + s.width, s.y + s.height / 2];
-
-/** 線は目安。駒の動きは制限しない */
-function Lines({ squares, lines, width, height }: { squares: Square[]; lines: Line[]; width: number; height: number }) {
-  const byId = new Map(squares.map((s) => [s.id, s]));
-  return (
-    <svg className="lines" width={width} height={height} aria-hidden="true">
-      <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-          <path d="M0 0L10 5L0 10z" />
-        </marker>
-      </defs>
-      {lines.map((line, i) => {
-        const from = byId.get(line.sourceId);
-        const to = byId.get(line.targetId);
-        if (!from || !to) return null; // マスをなくしたあとに線が残っていてもよい
-        const [x1, y1] = anchor(from, line.sourcePoint);
-        const [x2, y2] = anchor(to, line.targetPoint);
-        const vertical = line.sourcePoint === "top" || line.sourcePoint === "bottom";
-        const d = line.connectType === "direct"
-          ? `M${x1} ${y1}L${x2} ${y2}`
-          : `M${x1} ${y1}Q${vertical ? `${x1} ${y2}` : `${x2} ${y1}`} ${x2} ${y2}`;
-        return <path key={i} d={d} markerEnd="url(#arrow)" />;
-      })}
-    </svg>
   );
 }
 

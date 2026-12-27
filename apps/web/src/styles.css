@@ -1,5 +1,5 @@
 :root {
-  --paper: #ece5d8; --table: #dcd2bf; --card: #fffdf8; --ink: #2a2620; --muted: #6b6254; --edge: #c9bda6;
+  --paper: #ece5d8; --table: #a8d08a; --card: #fffdf8; --ink: #2a2620; --muted: #6b6254; --edge: #c9bda6;
   --accent: #2f5d8a; --danger: #a5321f;
   font-family: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
   color: var(--ink); background: var(--paper); line-height: 1.6;
@@ -21,11 +21,11 @@ input:not([type]), select, textarea { border: 1px solid var(--edge); border-radi
 .error { color: var(--danger); margin: 8px 0; }
 
 .app { height: 100dvh; display: flex; flex-direction: column; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--edge); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px; font-size: 14px; background: var(--card); border-bottom: 1px solid var(--edge); }
 .bar h1 { font-size: 19px; margin-right: 6px; }
 .bar select { width: auto; font-weight: bold; }
 .space { flex: 1; }
-.strip { padding: 4px 16px; font-size: 14px; background: #e3ebf1; }
+.strip { padding: 4px 14px; font-size: 13px; background: #e3ebf1; }
 .strip.past { background: #efe0b9; }
 .strip.warn { background: #f6d9d2; }
 .loading, .fatal { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 12px; }
@@ -34,17 +34,20 @@ input:not([type]), select, textarea { border: 1px solid var(--edge); border-radi
 .viewport { flex: 1; min-width: 0; overflow: auto; background: var(--table); display: grid; }
 .surface-size { margin: auto; overflow: hidden; }
 .surface { position: relative; transform-origin: top left; }
-.lines { position: absolute; inset: 0; }
-.lines path { fill: none; stroke: #8d8069; stroke-width: 3; }
-.lines marker path { fill: #8d8069; stroke: none; }
-.square { position: absolute; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 3px 0 rgb(0 0 0 / .28); }
-.square h3 { font-size: 1em; line-height: 1.3; font-weight: bold; text-align: center; padding: 7px 10px 3px; }
-.square.target { box-shadow: 0 0 0 3px rgb(255 255 255 / .7); }
-.square.over { box-shadow: 0 0 0 7px #e08a1e; }
+.landscape { position: absolute; }
+/* 盤に置いた厚みのある札。色は見出しに使い、駒の乗る所は薄くして車を見やすくする */
+.square { position: absolute; border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+  border: 5px solid #fffdf6; background: color-mix(in srgb, var(--square) 15%, #fffdf6);
+  box-shadow: 0 9px 0 color-mix(in srgb, var(--square) 78%, #000), 0 15px 10px rgb(30 60 25 / .35); }
+.square h3 { font-size: 1em; line-height: 1.25; font-weight: bold; text-align: center; text-wrap: balance; word-break: auto-phrase; padding: 4px 8px 6px;
+  color: var(--square-ink); background: var(--square); }
+.square.target { border-color: #ffe9a8; }
+.square.over { border-color: #ff9d2e; background: #fff1d2; }
 .pieces { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 4px; padding: 3px 6px 6px; }
 
 .piece { border: 0; background: none; padding: 2px; border-radius: 8px; touch-action: none; cursor: grab; }
-.piece.selected { background: rgb(255 255 255 / .85); box-shadow: 0 0 0 2px var(--ink); }
+.piece:hover { background: rgb(255 255 255 / .8); }
+.piece.selected { background: #fff; box-shadow: 0 0 0 2px var(--ink); }
 .piece.dragging { opacity: .3; }
 .car { display: block; width: var(--car, 88px); }
 .car .load { display: flex; justify-content: center; gap: 2%; padding-right: 16%; }
