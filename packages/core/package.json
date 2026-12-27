@@ -1,0 +1,19 @@
+{
+  "name": "@anken/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./memory": "./src/memory-store.ts",
+    "./contract": "./test/contract.ts",
+    "./default-board.json": "./src/default-board.json",
+    "./http-client": "./src/http-client.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

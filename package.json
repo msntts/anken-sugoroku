@@ -1,0 +1,23 @@
+{
+  "name": "anken-sugoroku",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "pnpm --filter @anken/web build && pnpm --filter @anken/server start",
+    "dev": "pnpm --parallel --filter @anken/server --filter @anken/web dev",
+    "demo": "pnpm --filter @anken/web build:demo",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "check": "pnpm typecheck && pnpm test",
+    "model": "python -X utf8 ../.claude/skills/story-loop/scripts/check_model.py domain/model.json --approved domain/approved.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

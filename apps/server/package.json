@@ -1,0 +1,17 @@
+{
+  "name": "@anken/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --watch src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@anken/core": "workspace:*",
+    "@hono/node-server": "2.1.13",
+    "hono": "5.0.3"
+  },
+  "devDependencies": {}
+}

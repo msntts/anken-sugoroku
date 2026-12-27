@@ -1,0 +1,17 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# サプライチェーン攻撃への備え。理由と例外の扱いは ../CLAUDE.md を参照
+# 公開から7日（分で指定）たっていない版は入れない。間接的な依存も含む
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# 以前より弱い方法で公開された版（公開者の乗っ取りの兆し）は入れない
+trustPolicy: no-downgrade
+# 間接的な依存が、git や URL から直接取ってくるのを止める
+blockExoticSubdeps: true
+# インストール時のスクリプトは、ここで許可したものだけ動かす。未確認のものがあれば失敗させる
+strictDepBuilds: true
+allowBuilds: {}
+# pnpm add のとき、範囲（^）ではなく版を固定して書く
+savePrefix: ''

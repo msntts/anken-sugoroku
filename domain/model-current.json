@@ -1,0 +1,411 @@
+{
+  "domain": "案件すごろくの現行の動き（駒1つと、ある利用者の画面1つを追ったもの）",
+  "variables": {
+    "画像": {
+      "values": [
+        "未登録",
+        "登録済"
+      ],
+      "initial": "未登録"
+    },
+    "駒の位置": {
+      "values": [
+        "なし",
+        "初期マス(1)",
+        "ほかのマス"
+      ],
+      "initial": "なし"
+    },
+    "履歴": {
+      "values": [
+        "なし",
+        "あり"
+      ],
+      "initial": "なし"
+    },
+    "コメント": {
+      "values": [
+        "なし",
+        "あり"
+      ],
+      "initial": "なし"
+    },
+    "画面の駒": {
+      "values": [
+        "なし",
+        "最新",
+        "古い"
+      ],
+      "initial": "なし"
+    },
+    "盤面": {
+      "values": [
+        "駒のマスがある",
+        "駒のマスがない"
+      ],
+      "initial": "駒のマスがある"
+    }
+  },
+  "actions": [
+    {
+      "id": "A1",
+      "text": "利用者が案件画像とスキル画像を登録する",
+      "when": {
+        "画像": "未登録"
+      },
+      "set": {
+        "画像": "登録済"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku.Server/src/ankenserv.py",
+        "quote": "file_path = image_service.save_project_img(img_file.stream, img_file.filename)"
+      }
+    },
+    {
+      "id": "A2",
+      "text": "利用者が画像を2つ選んで駒を登録する（位置は必ずマス1。画面には次の定期取得まで出ない）",
+      "when": {
+        "画像": "登録済",
+        "駒の位置": "なし",
+        "盤面": "駒のマスがある"
+      },
+      "set": {
+        "駒の位置": "初期マス(1)"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku.Server/src/piece/piece_service.py",
+        "quote": "1) # 1=初期ポジション"
+      }
+    },
+    {
+      "id": "A3",
+      "text": "6秒ごとの定期取得で、駒が画面に最新の状態で出る",
+      "when": {
+        "駒の位置": [
+          "初期マス(1)",
+          "ほかのマス"
+        ],
+        "盤面": "駒のマスがある",
+        "画面の駒": [
+          "なし",
+          "古い"
+        ]
+      },
+      "set": {
+        "画面の駒": "最新"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/controller/piece-data.service.ts",
+        "quote": "const timer = interval(6000);"
+      }
+    },
+    {
+      "id": "A4",
+      "text": "6秒ごとの定期取得で、消された駒が画面から消える",
+      "when": {
+        "駒の位置": "なし",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "画面の駒": "なし"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/view/project-board-game-square/project-board-game-square.component.ts",
+        "quote": "const list = this.pieceDataService.getLatestSquareIdList().filter((piece: PieceDataModel) => this.id === piece.Position);"
+      }
+    },
+    {
+      "id": "A5",
+      "text": "利用者が駒をほかのマスへドラッグする（履歴が1件増える。画面が持つ現在位置は次の定期取得まで古い）",
+      "when": {
+        "駒の位置": [
+          "初期マス(1)",
+          "ほかのマス"
+        ],
+        "盤面": "駒のマスがある",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "駒の位置": "ほかのマス",
+        "履歴": "あり",
+        "画面の駒": "古い"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/view/project-board-game-square/project-board-game-square.component.ts",
+        "quote": "await this.pieceDataService.updatePiecePosition(piece.PieceId, from, to);"
+      }
+    },
+    {
+      "id": "A6",
+      "text": "利用者が駒を初期マスへドラッグで戻す（履歴が1件増える）",
+      "when": {
+        "駒の位置": "ほかのマス",
+        "盤面": "駒のマスがある",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "駒の位置": "初期マス(1)",
+        "履歴": "あり",
+        "画面の駒": "古い"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/view/project-board-game-square/project-board-game-square.component.ts",
+        "quote": "await this.pieceDataService.updatePiecePosition(piece.PieceId, from, to);"
+      }
+    },
+    {
+      "id": "A7",
+      "text": "利用者が駒の案件名や画像を変更する（位置と履歴は変わらない）",
+      "when": {
+        "駒の位置": [
+          "初期マス(1)",
+          "ほかのマス"
+        ],
+        "盤面": "駒のマスがある",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "画面の駒": "古い"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku.Server/src/piece/piece_service.py",
+        "quote": "piece.get_position())"
+      }
+    },
+    {
+      "id": "A8",
+      "text": "利用者が確認のうえ駒を削除する（履歴とコメントも消える）",
+      "when": {
+        "駒の位置": [
+          "初期マス(1)",
+          "ほかのマス"
+        ],
+        "盤面": "駒のマスがある",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "駒の位置": "なし",
+        "履歴": "なし",
+        "コメント": "なし",
+        "画面の駒": "古い"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/view/project-board-game-piece/project-board-game-piece.component.ts",
+        "quote": "if(confirm('駒を削除してもいいですか?(履歴もすべて消えます)')){"
+      }
+    },
+    {
+      "id": "A9",
+      "text": "利用者が履歴の行にコメントを書く",
+      "when": {
+        "履歴": "あり",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "コメント": "あり"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/view/project-board-game-history/project-board-game-history.component.ts",
+        "quote": "this.pieceDataService.putHistoryComment(pieceId, historyId, comment)"
+      }
+    },
+    {
+      "id": "A10",
+      "text": "利用者がコメントを空にして更新する",
+      "when": {
+        "コメント": "あり",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "コメント": "なし"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/view/project-board-game-history/project-board-game-history.component.ts",
+        "quote": "if (comment !== undefined) {"
+      }
+    },
+    {
+      "id": "A11",
+      "text": "利用者が確認のうえ履歴の行を全部消す（駒の位置は戻らない）",
+      "when": {
+        "履歴": "あり",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "履歴": "なし",
+        "コメント": "なし"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/view/project-board-game-history/project-board-game-history.component.ts",
+        "quote": "if(confirm(`履歴@${date}を削除しますか?`)) {"
+      }
+    },
+    {
+      "id": "A12",
+      "text": "別の利用者が同じ駒を動かす（こちらの画面は次の定期取得まで古い）",
+      "when": {
+        "駒の位置": [
+          "初期マス(1)",
+          "ほかのマス"
+        ],
+        "盤面": "駒のマスがある",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "駒の位置": "ほかのマス",
+        "履歴": "あり",
+        "画面の駒": "古い"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku.Server/src/piece/piece_service.py",
+        "quote": "# pieceモデルの現在地を更新"
+      }
+    },
+    {
+      "id": "A13",
+      "text": "別の利用者が同じ駒を削除する（こちらの画面には次の定期取得まで残る）",
+      "when": {
+        "駒の位置": [
+          "初期マス(1)",
+          "ほかのマス"
+        ],
+        "盤面": "駒のマスがある",
+        "画面の駒": [
+          "最新",
+          "古い"
+        ]
+      },
+      "set": {
+        "駒の位置": "なし",
+        "履歴": "なし",
+        "コメント": "なし",
+        "画面の駒": "古い"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku.Server/src/piece/piece_service.py",
+        "quote": "self._piece_rep.remove_piece(piece_id)"
+      }
+    },
+    {
+      "id": "A14",
+      "text": "管理者が盤面定義から駒のいるマスを外し、画面を開き直す（駒はサーバーに残るが画面に出ない）",
+      "when": {
+        "駒の位置": [
+          "初期マス(1)",
+          "ほかのマス"
+        ],
+        "盤面": "駒のマスがある"
+      },
+      "set": {
+        "盤面": "駒のマスがない",
+        "画面の駒": "なし"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/controller/board-data.service.ts",
+        "quote": "this.http.get('assets/BoardData.json', {responseType: 'text'})"
+      }
+    },
+    {
+      "id": "A15",
+      "text": "管理者が盤面定義に同じ番号のマスを戻し、画面を開き直す（駒がまた出る）",
+      "when": {
+        "盤面": "駒のマスがない"
+      },
+      "set": {
+        "盤面": "駒のマスがある",
+        "画面の駒": "最新"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku/src/src/app/controller/board-data.service.ts",
+        "quote": "this.http.get('assets/BoardData.json', {responseType: 'text'})"
+      }
+    }
+  ],
+  "forbidden": [
+    {
+      "id": "F1",
+      "text": "登録済みの画像がないのに駒が登録される",
+      "when": {
+        "画像": "未登録",
+        "駒の位置": [
+          "初期マス(1)",
+          "ほかのマス"
+        ]
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku.Server/src/piece/piece_service.py",
+        "quote": "if not self._image_serv.project_img_exist(command.get_url_img_project()):"
+      }
+    },
+    {
+      "id": "F2",
+      "text": "駒が削除されたのに履歴が残る",
+      "when": {
+        "駒の位置": "なし",
+        "履歴": "あり"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku.Server/src/piece/piece_service.py",
+        "quote": "# pieceを先に消すと、historyのpiece_idが引けなくなるので先にhistoryから消す"
+      }
+    },
+    {
+      "id": "F3",
+      "text": "履歴がないのにコメントだけがある",
+      "when": {
+        "履歴": "なし",
+        "コメント": "あり"
+      },
+      "origin": "code",
+      "source": {
+        "file": "AnkenSugoroku.Server/src/piece/piece_service.py",
+        "quote": "# historyが存在するかの確認。なかったら例外が飛ぶので処理中断"
+      }
+    }
+  ],
+  "ends": []
+}
