@@ -20,6 +20,8 @@ Node.js 24 以上と pnpm が必要。初回だけ `pnpm install` を実行す�
 
 デモの HTML は1枚で完結する。見る人に Node.js もサーバーも要らない。データは開いたブラウザの中だけに残る。
 
+`main` に push すると、GitHub Actions（`.github/workflows/demo.yml`）が同じデモを作り、https://msntts.github.io/anken-sugoroku/ に公開する。
+
 ### サーバーの設定（環境変数）
 
 | 名前 | 初めの値 | 内容 |
