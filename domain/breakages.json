@@ -1,0 +1,140 @@
+{
+ "command": "pnpm --filter @anken/core exec vitest run --bail 1",
+ "timeout": 60,
+ "breakages": [
+  {
+   "name": "削除で履歴を消し忘れる",
+   "file": "packages/core/src/game-service.ts",
+   "find": "await r.histories.deleteByPiece(pieceId);",
+   "replace": ""
+  },
+  {
+   "name": "同じマスでも履歴が増える",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (piece.squareId === to.id) return piece;",
+   "replace": ""
+  },
+  {
+   "name": "履歴の移動元と先が逆",
+   "file": "packages/core/src/game-service.ts",
+   "find": "fromName: from.content, toName: to.content",
+   "replace": "fromName: to.content, toName: from.content"
+  },
+  {
+   "name": "行の削除が効かない",
+   "file": "packages/core/src/game-service.ts",
+   "find": "await r.histories.delete(historyId);",
+   "replace": ""
+  },
+  {
+   "name": "コメントが保存されない",
+   "file": "packages/core/src/game-service.ts",
+   "find": "await r.histories.save(entry);",
+   "replace": ""
+  },
+  {
+   "name": "同時切り替えを見逃す",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (latest !== currentYear) {",
+   "replace": "if (false) {"
+  },
+  {
+   "name": "年度が2つ進む",
+   "file": "packages/core/src/game-service.ts",
+   "find": "const next = latest + 1;",
+   "replace": "const next = latest + 2;"
+  },
+  {
+   "name": "選んだ駒を引き継がない",
+   "file": "packages/core/src/game-service.ts",
+   "find": "for (const id of new Set(pieceIds)) await this.#carry(r, id, next);",
+   "replace": ""
+  },
+  {
+   "name": "引き継ぐと必ず初期状態",
+   "file": "packages/core/src/game-service.ts",
+   "find": "config.squares.some((s) => s.id === source.squareId) ? source.squareId : initialSquare(config).id",
+   "replace": "initialSquare(config).id"
+  },
+  {
+   "name": "消えたマスのまま引き継ぐ",
+   "file": "packages/core/src/game-service.ts",
+   "find": "config.squares.some((s) => s.id === source.squareId) ? source.squareId : initialSquare(config).id",
+   "replace": "source.squareId"
+  },
+  {
+   "name": "二重に引き継げる",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if ((await r.pieces.listByYear(toYear)).some((p) => p.carriedFrom === pieceId)) {",
+   "replace": "if (false) {"
+  },
+  {
+   "name": "2年前からも引き継げる",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (source.year !== toYear - 1)",
+   "replace": "if (source.year >= toYear)"
+  },
+  {
+   "name": "前年度の履歴をたどれない",
+   "file": "packages/core/src/game-service.ts",
+   "find": "piece = piece.carriedFrom ? await r.pieces.get(piece.carriedFrom) : null;",
+   "replace": "piece = null;"
+  },
+  {
+   "name": "切り替えで前年度の履歴が消える",
+   "for": "F2",
+   "file": "packages/core/src/game-service.ts",
+   "find": "await r.years.save({ year: next, config });",
+   "replace": "await r.years.save({ year: next, config }); for (const p of await r.pieces.listByYear(latest)) await r.histories.deleteByPiece(p.id);"
+  },
+  {
+   "name": "引き継ぎで前年度の駒が消える",
+   "for": "F2",
+   "file": "packages/core/src/game-service.ts",
+   "find": "await r.pieces.save(piece);\n    return piece;",
+   "replace": "await r.pieces.save(piece); await r.pieces.delete(source.id);\n    return piece;"
+  },
+  {
+   "name": "マス削除で駒を戻さない",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (!ids.has(piece.squareId)) await",
+   "replace": "if (false) await"
+  },
+  {
+   "name": "壊れた設定で落ちる",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (\"problem\" in read) return { config: record.config, problem: read.problem };",
+   "replace": "if (\"problem\" in read) throw new Error(\"x\");"
+  },
+  {
+   "name": "絵の差し替えが前年度にも及ぶ",
+   "file": "packages/core/src/game-service.ts",
+   "find": "for (const piece of await r.pieces.listByYear(await this.#latestYear(r))) {",
+   "replace": "for (const y of await r.years.list()) for (const piece of await r.pieces.listByYear(y)) {"
+  },
+  {
+   "name": "絵の差し替えが駒に出ない",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (piece[key] === old.id) await",
+   "replace": "if (false) await"
+  },
+  {
+   "name": "5MB超を通す",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (bytes.length > MAX_IMAGE_BYTES)",
+   "replace": "if (false)"
+  },
+  {
+   "name": "引き継げる駒の一覧が空",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (target === latestYear - 1) {",
+   "replace": "if (false) {"
+  },
+  {
+   "name": "新年度の設定を写さない",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if ((await this.#d.configs.read(next)) === null) await this.#d.configs.write(next, config);",
+   "replace": ""
+  }
+ ]
+}

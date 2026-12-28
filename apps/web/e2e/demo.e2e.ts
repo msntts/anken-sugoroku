@@ -4,7 +4,7 @@ import { center, drag, panel, piece, square } from "./helpers.ts";
 
 test.beforeEach(async ({ page }) => { await page.goto(DEMO); });
 
-test("駒をドラッグして動かすと、履歴に名前で残り、開き直しても同じマスにいる", async ({ page }) => {
+test("T50 駒をドラッグして動かすと、履歴に名前で残り、開き直しても同じマスにいる", async ({ page }) => {
   await drag(page, piece(page, "写真の自動補正"), square(page, "GOAL"));
   await expect(square(page, "GOAL").getByRole("button", { name: "写真の自動補正" })).toBeVisible();
   await page.reload();
@@ -12,12 +12,12 @@ test("駒をドラッグして動かすと、履歴に名前で残り、開き�
   await expect(panel(page).getByRole("listitem").first()).toContainText(/オンスケ.*→ GOAL/);
 });
 
-test("マスの外で離すと、元のマスに残る", async ({ page }) => {
+test("T51 マスの外で離すと、元のマスに残る", async ({ page }) => {
   await drag(page, piece(page, "写真の自動補正"), page.getByRole("heading", { name: "案件すごろく" }));
   await expect(square(page, "オンスケ（予定よりも進んでいる場合もここ）").getByRole("button")).toHaveCount(1);
 });
 
-test("駒を置き、名前を変え、確認してから削除する", async ({ page }) => {
+test("T52 駒を置き、名前を変え、確認してから削除する", async ({ page }) => {
   await page.getByRole("button", { name: "駒を置く" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("案件名").fill("試しの案件");
@@ -41,7 +41,7 @@ test("駒を置き、名前を変え、確認してから削除する", async ({
   await expect(piece(page, "名前を変えた案件")).toHaveCount(0);
 });
 
-test("履歴にコメントを書き、履歴を1行消す", async ({ page }) => {
+test("T53 履歴にコメントを書き、履歴を1行消す", async ({ page }) => {
   await piece(page, "写真の自動補正").click();
   const rows = panel(page).getByRole("listitem");
   await expect(rows).toHaveCount(2);
@@ -55,7 +55,7 @@ test("履歴にコメントを書き、履歴を1行消す", async ({ page }) =>
   await expect(rows.first()).toContainText("順調");
 });
 
-test("年度を切り替え、選んだ駒と、選び忘れた駒をあとから引き継ぐ", async ({ page }) => {
+test("T54 年度を切り替え、選んだ駒と、選び忘れた駒をあとから引き継ぐ", async ({ page }) => {
   const year = Number(await page.getByLabel("年度").inputValue());
   await page.getByRole("button", { name: "次の年度を始める" }).click();
   const dialog = page.getByRole("dialog");
@@ -75,9 +75,47 @@ test("年度を切り替え、選んだ駒と、選び忘れた駒をあとか�
   await expect(panel(page).getByRole("heading", { name: `${year}年度` })).toBeVisible(); // 前の年度の履歴もたどれる
 });
 
+test("T59 キーボードだけで動かせる", async ({ page }) => {
+  await piece(page, "写真の自動補正").focus();
+  await page.keyboard.press("Enter");
+  const select = panel(page).getByLabel("今のマス");
+  await select.focus();
+  await page.keyboard.press("End"); // 一番下のマス
+  await expect(square(page, "問題が発生し計画の見直しが必要").getByRole("button", { name: "写真の自動補正" })).toBeVisible();
+});
+
+test("T60 引き継ぐ駒を選ぶ画面でやめれば、年度は切り替わらない", async ({ page }) => {
+  const year = await page.getByLabel("年度").inputValue();
+  await page.getByRole("button", { name: "次の年度を始める" }).click();
+  await page.getByRole("dialog").getByRole("checkbox").first().check();
+  await page.getByRole("dialog").getByRole("button", { name: "やめる" }).click();
+  await page.reload();
+  await expect(page.getByLabel("年度")).toHaveValue(year);
+  await expect(page.getByLabel("年度").getByRole("option")).toHaveCount(2);
+});
+
+test("T61 マスの名前の HTML タグは、安全なものだけ効き、設定で切れる", async ({ page }) => {
+  const year = await page.getByLabel("年度").inputValue();
+  const content = "<b>太字</b><img src=x onerror=\"document.title='危険'\"><script>document.title='危険'</script>";
+  await page.evaluate(([y, c]) => {
+    const key = `anken-sugoroku-demo:board:${y}`;
+    const board = JSON.parse(localStorage.getItem(key)!);
+    board.squares[0].content = c;
+    localStorage.setItem(key, JSON.stringify(board));
+  }, [year, content]);
+  await page.reload();
+  const heading = page.locator(".square h3").first();
+  await expect(heading.locator("b")).toHaveText("太字");
+  await expect(heading.locator("img, script")).toHaveCount(0);
+  await expect(page).toHaveTitle("案件すごろく");
+  await page.getByRole("button", { name: "表示の設定" }).click();
+  await page.getByRole("checkbox", { name: /HTML タグ/ }).uncheck();
+  await expect(heading).toHaveText(content);
+});
+
 for (const [width, height] of [[1400, 850], [808, 842], [375, 812]] as const) {
   for (const size of ["小", "大"]) {
-    test(`幅${width}・文字${size}で、文字も駒もマスからはみ出さない`, async ({ page }) => {
+    test(`T55 幅${width}・文字${size}で、文字も駒もマスからはみ出さない`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.getByRole("button", { name: "表示の設定" }).click();
       await page.getByRole("radio", { name: size }).check();
@@ -99,7 +137,7 @@ for (const [width, height] of [[1400, 850], [808, 842], [375, 812]] as const) {
 
 test.describe("スマホ", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
-  test("指でドラッグして動かせる", async ({ page }) => {
+  test("T56 指でドラッグして動かせる", async ({ page }) => {
     const a = await center(piece(page, "写真のバックアップ"));
     const b = await center(square(page, "計画合意に向け活動中"));
     const touch = await page.context().newCDPSession(page);

@@ -36,7 +36,7 @@ describe("道", () => {
   });
 });
 
-describe("最初の盤面", () => {
+describe("T58 最初の盤面", () => {
   const { squares, lines, board } = boardConfigSchema.parse(defaultBoard);
   const roads = layoutRoads(squares, lines);
   const away = (s: Square, x: number, y: number) =>

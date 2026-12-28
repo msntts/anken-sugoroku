@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { png, TEST_CONFIG, YEAR, type Harness } from "./contract.ts";
+import { png, YEAR, type Harness } from "./contract.ts";
 import { memoryHarness } from "./memory-harness.ts";
 
 /** domain/model.json から検査器が出した全経路を、実際の業務ルールで順に操作する */
 interface Step { action: string; text: string; after: Record<string, string> }
 const { paths } = JSON.parse(
   readFileSync(new URL("../../../domain/paths.json", import.meta.url), "utf8"),
-) as { paths: { covers: string; steps: Step[] }[] };
+) as { paths: { covers: string[]; steps: Step[] }[] };
 const model = JSON.parse(readFileSync(new URL("../../../domain/model.json", import.meta.url), "utf8")) as {
   actions: { id: string }[];
 };
@@ -25,25 +25,35 @@ class World {
 
   async run(action: string) {
     const { api } = this.h;
+    const own = async () => (await api.getBoard(YEAR)).pieces.find((p) => p.id === this.pieceId)!;
+    /** 今ある、指定した以外のマス */
+    const other = async (...not: number[]) =>
+      (await api.getBoard(YEAR)).config.squares.find((s) => s.id >= 2 && !not.includes(s.id))!.id;
     const next = async () => (await api.getBoard()).pieces.find((p) => p.carriedFrom === this.pieceId);
     switch (action) {
       case "A1": {
         const p = await api.registerImage("project", "p.png", png(1));
         const s = await api.registerImage("skill", "s.png", png(2));
-        this.pieceId = (await api.addPiece(YEAR, { name: "", projectImageId: p.id, skillImageId: s.id })).id;
+        const piece = await api.addPiece(YEAR, { name: "", projectImageId: p.id, skillImageId: s.id });
+        this.pieceId = piece.id;
+        this.actual = piece.squareId;
+        this.ended = this.reviewed = this.moved = this.erased = false;
         return;
       }
-      case "A2": this.actual = 3; return;
+      case "A2": this.actual = await other((await own()).squareId); return;
       case "A3":
+        // 実際の状態を表すマスがなくなっていたら、残っている中から選び直す
+        if (!(await api.getBoard(YEAR)).config.squares.some((s) => s.id === this.actual)) this.actual = await other((await own()).squareId);
         await api.movePiece(this.pieceId, this.actual);
         this.moved = true; this.erased = false;
         return;
       case "A4": this.ended = true; return;
       case "A5": {
-        // 乗っているマスを設定からなくす。実際の状態は、そのマスのまま変わらない
-        const c = structuredClone(TEST_CONFIG);
-        c.initialSquareId = 0;
-        c.squares = c.squares.filter((s) => s.id !== this.actual);
+        // 乗っているマスを設定からなくす。実際の状態は変わらない
+        const c = structuredClone((await api.getBoard(YEAR)).config);
+        const { squareId } = await own();
+        c.squares = c.squares.filter((s) => s.id !== squareId);
+        c.initialSquareId = c.squares.find((s) => s.id !== this.actual)!.id;
         await this.h.writeConfig(YEAR, JSON.stringify(c));
         return;
       }
@@ -54,15 +64,21 @@ class World {
       case "A7": await api.startNextYear({ currentYear: YEAR, pieceIds: [this.pieceId] }); return;
       case "A8": await api.carryOver(this.pieceId); return;
       case "A9": await api.startNextYear({ currentYear: YEAR, pieceIds: [] }); return;
-      case "A10": await api.deletePiece(this.pieceId); this.moved = false; return;
+      case "A10": await api.deletePiece(this.pieceId); this.moved = this.erased = this.reviewed = false; return;
       case "A11": await api.deletePiece((await next())!.id); return;
       case "A12":
         for (const e of (await api.getHistory(this.pieceId))[0]!.entries) await api.deleteHistory(e.id);
         this.erased = true;
         return;
       case "A13":
-        await api.movePiece(this.pieceId, 2);
-        this.actual = 2; this.moved = true; this.erased = false;
+        {
+          // 前の年度の駒を動かしても、実態に合っているかどうかは変わらないものとする
+          const from = (await own()).squareId;
+          const to = await other(from, ...(from === this.actual ? [] : [this.actual]));
+          await api.movePiece(this.pieceId, to);
+          if (from === this.actual) this.actual = to;
+        }
+        this.moved = true; this.erased = false;
         return;
       default: throw new Error(`操作 ${action} のテストがありません`);
     }
@@ -88,10 +104,11 @@ class World {
 
 describe("モデルの経路", () => {
   it("paths.json が、今の model.json のすべての操作を通る", () => {
-    expect(paths.map((p) => p.covers).sort()).toEqual(model.actions.map((a) => a.id).sort());
+    const covered = new Set(paths.flatMap((p) => p.covers));
+    expect(model.actions.map((a) => a.id).filter((id) => !covered.has(id))).toEqual([]);
   });
   for (const path of paths) {
-    it(`${path.covers}: ${path.steps.map((s) => s.action).join(" → ")}`, async () => {
+    it(path.steps.map((s) => s.action).join(" → "), async () => {
       const world = new World(await memoryHarness());
       for (const step of path.steps) {
         await world.run(step.action);

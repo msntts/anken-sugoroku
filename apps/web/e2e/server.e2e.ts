@@ -6,7 +6,7 @@ const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64",
 );
 
-test("絵を登録して置いた駒と、その移動が、ほかの人の画面にも出る", async ({ page, browser }) => {
+test("T57 絵を登録して置いた駒と、その移動が、ほかの人の画面にも出る", async ({ page, browser }) => {
   const other = await (await browser.newContext()).newPage();
   await other.goto(SERVER);
   await page.goto(SERVER);
