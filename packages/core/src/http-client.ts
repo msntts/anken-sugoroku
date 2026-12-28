@@ -36,7 +36,7 @@ export function createHttpApi(fetcher: Fetch = (path, init) => fetch(path, init)
     startNextYear: async (input) => (await call<{ year: number }>("POST", "/years", input)).year,
     carryOver: (pieceId) => call("POST", `/pieces/${id(pieceId)}/carry-over`),
     listImages: (kind: ImageKind) => call("GET", `/images?kind=${kind}`),
-    registerImage: (kind, name, bytes) => call("POST", `/images?kind=${kind}&name=${id(name)}`, bytes),
+    registerImage: (year, kind, name, bytes) => call("POST", `/years/${year}/images?kind=${kind}&name=${id(name)}`, bytes),
     imageUrl: (imageId) => `/api/images/${id(imageId)}`,
     subscribe(onChange) {
       const events = new EventSource("/api/events");

@@ -145,7 +145,7 @@ export class GameService implements GameOperations {
     );
   }
 
-  async registerImage(kind: ImageKind, name: string, bytes: Uint8Array): Promise<ImageInfo> {
+  async registerImage(year: number, kind: ImageKind, name: string, bytes: Uint8Array): Promise<ImageInfo> {
     const type = imageType(bytes);
     const trimmed = name.trim();
     if (!type) throw new GameError("invalid", "登録できるのは PNG と JPG の画像です");
@@ -155,15 +155,17 @@ export class GameService implements GameOperations {
     const image: ImageInfo = { id: this.#d.env.newId(), kind, name: trimmed, type, current: true };
     await this.#d.images.put(image.id, type, bytes);
     return this.#d.store.transaction(async (r) => {
+      await this.#latestYear(r);
+      if (!(await r.years.get(year))) throw new GameError("notFound", `${year}年度の盤面はありません`);
       const old = (await r.images.listCurrent(kind)).find((i) => i.name === trimmed);
       if (old) await r.images.save({ ...old, current: false });
       await r.images.save(image);
-      if (old) {
-        // 今の年度の駒だけ新しい絵にする。前の年度の盤面は当時の絵のまま残す
-        const key = kind === "project" ? "projectImageId" : "skillImageId";
-        for (const piece of await r.pieces.listByYear(await this.#latestYear(r))) {
-          if (piece[key] === old.id) await r.pieces.save({ ...piece, [key]: image.id });
-        }
+      // 開いている盤面の駒だけ新しい絵にする。ほかの年度の盤面で差し替えたあとだと、
+      // 直前の絵より古い絵を使っている駒もあるので、番号ではなく名前で探す
+      const key = kind === "project" ? "projectImageId" : "skillImageId";
+      for (const piece of await r.pieces.listByYear(year)) {
+        const used = await r.images.get(piece[key]);
+        if (used?.name === trimmed) await r.pieces.save({ ...piece, [key]: image.id });
       }
       return image;
     });
@@ -213,9 +215,9 @@ export class GameService implements GameOperations {
     const valid = parse(pieceInputSchema, input);
     const check = async (id: string, kind: ImageKind, oldId?: string) => {
       const image = await r.images.get(id);
-      // 前の年度の駒は、登録し直される前の絵を使い続けてよい
+      // ほかの年度の盤面で登録し直された絵も、今使っている駒は使い続けてよい
       if (!image || image.kind !== kind || (!image.current && id !== oldId)) {
-        throw new GameError("invalid", `${kind === "project" ? "案件" : "技術"}の絵が見つかりません。選び直してください`);
+        throw new GameError("invalid", `${kind === "project" ? "製品" : "技術"}の絵が見つかりません。選び直してください`);
       }
     };
     await check(valid.projectImageId, "project", before?.projectImageId);

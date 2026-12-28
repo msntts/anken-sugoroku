@@ -32,8 +32,8 @@ class World {
     const next = async () => (await api.getBoard()).pieces.find((p) => p.carriedFrom === this.pieceId);
     switch (action) {
       case "A1": {
-        const p = await api.registerImage("project", "p.png", png(1));
-        const s = await api.registerImage("skill", "s.png", png(2));
+        const p = await api.registerImage(YEAR, "project", "p.png", png(1));
+        const s = await api.registerImage(YEAR, "skill", "s.png", png(2));
         const piece = await api.addPiece(YEAR, { name: "", projectImageId: p.id, skillImageId: s.id });
         this.pieceId = piece.id;
         this.actual = piece.squareId;

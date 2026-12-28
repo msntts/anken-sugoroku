@@ -1,5 +1,9 @@
 import type { Locator, Page } from "@playwright/test";
 
+export const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64",
+);
+
 export const piece = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 export const square = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 export const panel = (page: Page) => page.getByRole("complementary", { name: "選んだ駒" });

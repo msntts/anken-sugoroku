@@ -17,7 +17,8 @@ export interface GameOperations {
   startNextYear(input: NextYearInput): Promise<number>;
   carryOver(pieceId: string): Promise<Piece>;
   listImages(kind: ImageKind): Promise<ImageInfo[]>;
-  registerImage(kind: ImageKind, name: string, bytes: Uint8Array): Promise<ImageInfo>;
+  /** 同じ名前の絵があれば、year の盤面の駒だけ新しい絵にする */
+  registerImage(year: number, kind: ImageKind, name: string, bytes: Uint8Array): Promise<ImageInfo>;
 }
 
 /**

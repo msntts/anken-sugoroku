@@ -3,7 +3,7 @@ import type { GameApi, Piece } from "@anken/core";
 const COLORS = ["#d9573f", "#3f7fb5", "#8a5aa8", "#d98b2b", "#3c9176", "#c2527f", "#5a6fc0"];
 const color = (id: string) => COLORS[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % COLORS.length];
 
-/** 案件の絵と技術の絵を載せた車。引き継いでも同じ色になるよう、色は案件名と絵から決める */
+/** 製品の絵と技術の絵を載せた車。引き継いでも同じ色になるよう、色は案件名と絵から決める */
 export function PieceCar({ piece, api }: { piece: Piece; api: GameApi }) {
   const paint = color(piece.name + piece.projectImageId + piece.skillImageId);
   return (

@@ -107,16 +107,28 @@
    "replace": "if (\"problem\" in read) throw new Error(\"x\");"
   },
   {
-   "name": "絵の差し替えが前年度にも及ぶ",
+   "name": "絵の差し替えがほかの年度にも及ぶ",
    "file": "packages/core/src/game-service.ts",
-   "find": "for (const piece of await r.pieces.listByYear(await this.#latestYear(r))) {",
-   "replace": "for (const y of await r.years.list()) for (const piece of await r.pieces.listByYear(y)) {"
+   "find": "for (const piece of await r.pieces.listByYear(year)) {\n        const used",
+   "replace": "for (const y of await r.years.list()) for (const piece of await r.pieces.listByYear(y)) {\n        const used"
   },
   {
    "name": "絵の差し替えが駒に出ない",
    "file": "packages/core/src/game-service.ts",
-   "find": "if (piece[key] === old.id) await",
+   "find": "if (used?.name === trimmed) await",
    "replace": "if (false) await"
+  },
+  {
+   "name": "開いている盤面ではなく、いちばん新しい年度の絵を差し替える",
+   "file": "packages/core/src/game-service.ts",
+   "find": "for (const piece of await r.pieces.listByYear(year)) {\n        const used",
+   "replace": "for (const piece of await r.pieces.listByYear(await this.#latestYear(r))) {\n        const used"
+  },
+  {
+   "name": "直前の絵を使う駒しか差し替えない",
+   "file": "packages/core/src/game-service.ts",
+   "find": "if (used?.name === trimmed) await",
+   "replace": "if (used?.id === old?.id) await"
   },
   {
    "name": "5MB超を通す",

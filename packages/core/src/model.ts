@@ -47,7 +47,7 @@ export type ImageKind = z.infer<typeof imageKindSchema>;
 
 export const pieceInputSchema = z.object({
   name: z.string().trim().max(32, "案件名は32文字までです"),
-  projectImageId: z.string().min(1, "案件の絵を選んでください"),
+  projectImageId: z.string().min(1, "製品の絵を選んでください"),
   skillImageId: z.string().min(1, "技術の絵を選んでください"),
 });
 export type PieceInput = z.infer<typeof pieceInputSchema>;

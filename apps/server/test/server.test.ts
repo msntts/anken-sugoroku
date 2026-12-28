@@ -34,8 +34,8 @@ describe("自宅サーバーだけのこと", () => {
   const addPiece = async () => {
     const api = client();
     await api.getBoard();
-    const p = await api.registerImage("project", "../../危険な 名前.png", png(1));
-    const s = await api.registerImage("skill", "s.png", png(2));
+    const p = await api.registerImage(YEAR, "project", "../../危険な 名前.png", png(1));
+    const s = await api.registerImage(YEAR, "skill", "s.png", png(2));
     return api.addPiece(YEAR, { name: "案件", projectImageId: p.id, skillImageId: s.id });
   };
 

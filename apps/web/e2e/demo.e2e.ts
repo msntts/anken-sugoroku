@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DEMO } from "../playwright.config.ts";
-import { center, drag, panel, piece, square } from "./helpers.ts";
+import { center, drag, panel, piece, PNG, square } from "./helpers.ts";
 
 test.beforeEach(async ({ page }) => { await page.goto(DEMO); });
 
@@ -73,6 +73,26 @@ test("T54 年度を切り替え、選んだ駒と、選び忘れた駒をあと�
   await page.getByLabel("年度").selectOption(String(year + 1));
   await piece(page, "故障の予測").click();
   await expect(panel(page).getByRole("heading", { name: `${year}年度` })).toBeVisible(); // 前の年度の履歴もたどれる
+});
+
+test("T44 前の年度の盤面で絵を登録し直すと、前の年度の駒だけ絵が変わる", async ({ page }) => {
+  const image = () => piece(page, "遠隔監視の試作").locator("image, img").first().evaluate((e) => e.getAttribute("href") ?? e.getAttribute("src"));
+  const year = Number(await page.getByLabel("年度").inputValue());
+  const latest = await image();
+  await page.getByLabel("年度").selectOption(String(year - 1));
+  await expect(page.getByText(`${year - 1}年度の盤面です。`)).toBeVisible();
+  const before = await image();
+  await piece(page, "遠隔監視の試作").click();
+  await panel(page).getByRole("button", { name: "名前と絵を変える" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(`${year - 1}年度の盤面の駒の絵も入れ替わります`).first()).toBeVisible();
+  await dialog.getByRole("group", { name: "製品の絵" }).locator("input[type=file]")
+    .setInputFiles({ name: "センサー", mimeType: "image/png", buffer: PNG });
+  await expect.poll(image).not.toBe(before);
+  await dialog.getByRole("button", { name: "やめる" }).click();
+  await page.getByLabel("年度").selectOption(String(year));
+  await expect(page.locator("[data-piece]")).toHaveCount(4);
+  expect(await image()).toBe(latest);
 });
 
 test("T59 キーボードだけで動かせる", async ({ page }) => {

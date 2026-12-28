@@ -21,8 +21,8 @@ export function PieceDialog({ api, year, piece, onClose, onAdded }: {
           案件名（32文字まで）
           <input value={name} maxLength={32} onChange={(e) => setName(e.target.value)} placeholder="空のままでも置けます" />
         </label>
-        <ImagePicker api={api} kind="project" label="案件の絵" value={projectImageId} onChange={setProject} />
-        <ImagePicker api={api} kind="skill" label="技術の絵" value={skillImageId} onChange={setSkill} />
+        <ImagePicker api={api} year={year} kind="project" label="製品の絵" value={projectImageId} onChange={setProject} />
+        <ImagePicker api={api} year={year} kind="skill" label="技術の絵" value={skillImageId} onChange={setSkill} />
         <ErrorText error={error} />
         <div className="actions">
           <button type="button" onClick={onClose}>やめる</button>
@@ -35,8 +35,8 @@ export function PieceDialog({ api, year, piece, onClose, onAdded }: {
   );
 }
 
-function ImagePicker({ api, kind, label, value, onChange }: {
-  api: GameApi; kind: ImageKind; label: string; value: string; onChange: (id: string) => void;
+function ImagePicker({ api, year, kind, label, value, onChange }: {
+  api: GameApi; year: number; kind: ImageKind; label: string; value: string; onChange: (id: string) => void;
 }) {
   const [images, setImages] = useState<ImageInfo[] | null>(null);
   const [error, setError] = useState("");
@@ -54,7 +54,7 @@ function ImagePicker({ api, kind, label, value, onChange }: {
     setBusy(true);
     setError("");
     try {
-      const image = await api.registerImage(kind, file.name, new Uint8Array(await file.arrayBuffer()));
+      const image = await api.registerImage(year, kind, file.name, new Uint8Array(await file.arrayBuffer()));
       setImages(await api.listImages(kind));
       onChange(image.id);
     } catch (e) {
@@ -80,7 +80,7 @@ function ImagePicker({ api, kind, label, value, onChange }: {
           <span>{busy ? "登録中…" : "＋ 絵を登録"}</span>
         </label>
       </div>
-      <p className="muted">PNG か JPG、5MBまで。同じファイル名で登録すると、今の年度の駒の絵も入れ替わります。</p>
+      <p className="muted">PNG か JPG、5MBまで。同じファイル名で登録すると、{year}年度の盤面の駒の絵も入れ替わります。ほかの年度は変わりません。</p>
       <ErrorText error={error} />
     </fieldset>
   );

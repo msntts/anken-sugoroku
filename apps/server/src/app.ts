@@ -81,9 +81,9 @@ export function createApp(game: GameOperations, images: ImageReader, changes: Ch
     return c.body(null, 204);
   });
   api.get("/images", async (c) => c.json(await game.listImages(kind(c.req.query("kind")))));
-  api.post("/images", async (c) => {
+  api.post("/years/:year/images", async (c) => {
     const bytes = new Uint8Array(await c.req.arrayBuffer());
-    return c.json(await game.registerImage(kind(c.req.query("kind")), c.req.query("name") ?? "", bytes), 201);
+    return c.json(await game.registerImage(integer(c.req.param("year")), kind(c.req.query("kind")), c.req.query("name") ?? "", bytes), 201);
   });
   api.get("/images/:id", async (c) => {
     const bytes = await images.get(c.req.param("id"));

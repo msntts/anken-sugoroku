@@ -60,7 +60,7 @@ export async function createDemoApi(storage: Storage = localStorage): Promise<Ga
     deleteHistory: changing((id) => game.deleteHistory(id)),
     startNextYear: changing((input) => game.startNextYear(input)),
     carryOver: changing((id) => game.carryOver(id)),
-    registerImage: changing((kind, name, bytes) => game.registerImage(kind, name, bytes)),
+    registerImage: changing((year, kind, name, bytes) => game.registerImage(year, kind, name, bytes)),
     imageUrl: (id) => storage.getItem(`${PREFIX}image:${id}`) ?? "",
     subscribe(onChange) {
       const other = (e: StorageEvent) => { if (e.key?.startsWith(PREFIX)) onChange(); };

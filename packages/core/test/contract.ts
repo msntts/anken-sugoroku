@@ -33,8 +33,8 @@ export function gameContract(name: string, create: () => Promise<Harness>) {
     beforeEach(async () => {
       h = await create();
       api = h.api;
-      project = await api.registerImage("project", "製品.png", png(1));
-      skill = await api.registerImage("skill", "技術.png", png(2));
+      project = await api.registerImage(YEAR, "project", "製品.png", png(1));
+      skill = await api.registerImage(YEAR, "skill", "技術.png", png(2));
       return () => h.close?.();
     });
 
@@ -97,7 +97,7 @@ export function gameContract(name: string, create: () => Promise<Harness>) {
       it("T08 案件名と絵を変えても、位置と履歴は変わらない", async () => {
         const p = await add();
         await api.movePiece(p.id, 2);
-        const other = await api.registerImage("project", "別の製品.png", png(3));
+        const other = await api.registerImage(YEAR, "project", "別の製品.png", png(3));
         await api.updatePiece(p.id, { name: "新しい名前", projectImageId: other.id, skillImageId: skill.id });
         expect(await find(p.id)).toMatchObject({ name: "新しい名前", projectImageId: other.id, squareId: 2 });
         expect(await entries(p)).toHaveLength(1);
@@ -271,27 +271,46 @@ export function gameContract(name: string, create: () => Promise<Harness>) {
     });
 
     describe("絵の登録", () => {
-      it("T40 案件画像と技術画像は別々の一覧に出る", async () => {
+      it("T40 製品の絵と技術の絵は別々の一覧に出る", async () => {
         expect((await api.listImages("project")).map((i) => i.name)).toEqual(["製品.png"]);
         expect((await api.listImages("skill")).map((i) => i.name)).toEqual(["技術.png"]);
       });
       it("T41 画像でないファイル、大きすぎるファイルは断る", async () => {
-        await expect(api.registerImage("project", "a.png", new TextEncoder().encode("<svg>"))).rejects.toMatchObject({ kind: "invalid" });
+        await expect(api.registerImage(YEAR, "project", "a.png", new TextEncoder().encode("<svg>"))).rejects.toMatchObject({ kind: "invalid" });
         const big = new Uint8Array(5 * 1024 * 1024 + 1);
         big.set(png());
-        await expect(api.registerImage("project", "a.png", big)).rejects.toMatchObject({ kind: "invalid" });
+        await expect(api.registerImage(YEAR, "project", "a.png", big)).rejects.toMatchObject({ kind: "invalid" });
         expect(await api.listImages("project")).toHaveLength(1);
       });
-      it("T42 同じ名前で登録し直すと、今の年度だけ新しい絵になる", async () => {
+      it("T42 新しい年度の盤面から同じ名前で登録し直すと、その年度の駒だけ新しい絵になる", async () => {
         const a = await add();
         await api.startNextYear({ currentYear: YEAR, pieceIds: [a.id] });
-        const next = await api.registerImage("project", "製品.png", png(9));
+        const next = await api.registerImage(YEAR + 1, "project", "製品.png", png(9));
         expect((await api.listImages("project")).map((i) => i.id)).toEqual([next.id]);
         expect((await carried(a))!.projectImageId).toBe(next.id);
         expect((await find(a.id))!.projectImageId).toBe(project.id);
-        // 前の年度の駒は、当時の絵のまま名前だけ直せる
+        // 前の年度の駒は、元の絵のまま名前だけ直せる
         await api.updatePiece(a.id, { name: "直した", projectImageId: project.id, skillImageId: skill.id });
         expect((await find(a.id))!.name).toBe("直した");
+      });
+      it("T43 前の年度の盤面から登録し直すと、その年度だけ変わる。あとから新しい年度でも変えられる", async () => {
+        const a = await add();
+        await api.startNextYear({ currentYear: YEAR, pieceIds: [a.id] });
+        const second = await api.registerImage(YEAR, "project", "製品.png", png(8));
+        expect((await find(a.id))!.projectImageId).toBe(second.id);
+        expect((await carried(a))!.projectImageId).toBe(project.id);
+        // 新しい年度の駒は2つ前の絵を使っている。それでも差し替わる
+        const third = await api.registerImage(YEAR + 1, "project", "製品.png", png(9));
+        expect((await carried(a))!.projectImageId).toBe(third.id);
+        expect((await find(a.id))!.projectImageId).toBe(second.id);
+        // 種類や名前が違う絵は巻き込まない
+        await api.registerImage(YEAR, "skill", "製品.png", png(7));
+        await api.registerImage(YEAR, "project", "別の製品.png", png(6));
+        expect(await find(a.id)).toMatchObject({ projectImageId: second.id, skillImageId: skill.id });
+      });
+      it("T43 盤面のない年度からは登録できず、一覧も変わらない", async () => {
+        await expect(api.registerImage(YEAR + 5, "project", "製品.png", png(9))).rejects.toMatchObject({ kind: "notFound" });
+        expect((await api.listImages("project")).map((i) => i.id)).toEqual([project.id]);
       });
     });
   });
