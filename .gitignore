@@ -4,3 +4,9 @@ dist-demo/
 data/
 test-results/
 *.log
+
+# 利用者が話した言葉の記録。公開しない
+domain/stories/
+domain/questions.md
+domain/sources.json
+domain/private/

@@ -14,9 +14,9 @@ Node.js 24 以上と pnpm が必要。初回だけ `pnpm install` を実行す�
 | 開発する | `pnpm dev` |
 | 型検査とテスト | `pnpm check` |
 | 画面操作のテスト（Edge を使う） | `pnpm e2e` |
-| 業務モデルの検査 | `pnpm model` |
+| 業務モデルの検査（検査の道具は含まれていない） | `pnpm model` |
 
-依存パッケージは、公開から7日以上たった版だけを使う。設定は `pnpm-workspace.yaml`、考え方は `../CLAUDE.md` にある。
+依存パッケージは、公開から7日以上たった版だけを使う。設定は `pnpm-workspace.yaml`、CI や配置では `pnpm install --frozen-lockfile` を使う。
 
 デモの HTML は1枚で完結する。見る人に Node.js もサーバーも要らない。データは開いたブラウザの中だけに残る。
 
@@ -46,7 +46,7 @@ Node.js 24 以上と pnpm が必要。初回だけ `pnpm install` を実行す�
 apps/web        画面（React）
 apps/server     自宅サーバー（Hono、SQLite、フォルダー）
 packages/core   業務ルールと、2つの境目のインターフェース
-domain/         業務ルールの正。語り、モデル、決めたこと、テストの一覧
+domain/         業務ルールの正。モデル、用語集、テストの一覧
 ```
 
 境目は2つで、どちらも `packages/core/src/ports.ts` にある。
@@ -62,5 +62,9 @@ AWS に移すときは、②の実装とログイン、変更の通知を足す�
 
 ## 旧版
 
-- `../AnkenSugoroku` 画面（Angular）
-- `../AnkenSugoroku.Server` API（Flask）
+このリポジトリは、次の2つを1つに統合して作り直したもの。コードは引き継いでいない。
+
+- [AnkenSugoroku](https://github.com/msntts/AnkenSugoroku) 画面（Angular）
+- [AnkenSugoroku.Server](https://github.com/msntts/AnkenSugoroku.Server) API（Flask）
+
+旧版の開発に参加してくれた皆さんに感謝します。
