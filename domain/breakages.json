@@ -147,6 +147,12 @@
    "file": "packages/core/src/game-service.ts",
    "find": "if ((await this.#d.configs.read(next)) === null) await this.#d.configs.write(next, config);",
    "replace": ""
+  },
+  {
+   "name": "前の年度に置いた駒が、今の年度に現れる",
+   "file": "packages/core/src/game-service.ts",
+   "find": "...valid, id: this.#d.env.newId(), year,",
+   "replace": "...valid, id: this.#d.env.newId(), year: await this.#latestYear(r),"
   }
  ]
 }

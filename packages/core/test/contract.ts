@@ -268,6 +268,14 @@ export function gameContract(name: string, create: () => Promise<Harness>) {
         expect(await api.getBoard()).toMatchObject({ latestYear: YEAR, years: [YEAR] });
         await expect(api.getBoard(YEAR + 1)).rejects.toMatchObject({ kind: "notFound" });
       });
+      it("T39 前の年度の盤面にも新しい駒を置けて、あとから引き継げる", async () => {
+        await api.startNextYear({ currentYear: YEAR, pieceIds: [] });
+        const p = await add("あとから置いた駒");
+        expect(await find(p.id)).toMatchObject({ year: YEAR, squareId: 1, carriedFrom: null });
+        expect((await api.getBoard()).pieces).toEqual([]);
+        await api.carryOver(p.id);
+        expect(await carried(p)).toMatchObject({ name: "あとから置いた駒", squareId: 1 });
+      });
     });
 
     describe("絵の登録", () => {

@@ -31,7 +31,8 @@ class World {
       (await api.getBoard(YEAR)).config.squares.find((s) => s.id >= 2 && !not.includes(s.id))!.id;
     const next = async () => (await api.getBoard()).pieces.find((p) => p.carriedFrom === this.pieceId);
     switch (action) {
-      case "A1": {
+      case "A1":
+      case "A15": {
         const p = await api.registerImage(YEAR, "project", "p.png", png(1));
         const s = await api.registerImage(YEAR, "skill", "s.png", png(2));
         const piece = await api.addPiece(YEAR, { name: "", projectImageId: p.id, skillImageId: s.id });
@@ -64,7 +65,8 @@ class World {
       case "A7": await api.startNextYear({ currentYear: YEAR, pieceIds: [this.pieceId] }); return;
       case "A8": await api.carryOver(this.pieceId); return;
       case "A9": await api.startNextYear({ currentYear: YEAR, pieceIds: [] }); return;
-      case "A10": await api.deletePiece(this.pieceId); this.moved = this.erased = this.reviewed = false; return;
+      case "A10":
+      case "A14": await api.deletePiece(this.pieceId); this.moved = this.erased = this.reviewed = false; return;
       case "A11": await api.deletePiece((await next())!.id); return;
       case "A12":
         for (const e of (await api.getHistory(this.pieceId))[0]!.entries) await api.deleteHistory(e.id);
