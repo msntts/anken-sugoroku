@@ -13,7 +13,9 @@ const model = JSON.parse(readFileSync(new URL("../../../domain/model.json", impo
 };
 
 class World {
+  /** 切り替える前の年度の駒と、次の年度の駒 */
   pieceId = "";
+  nextId = "";
   /** 案件の実際の状態。アプリの外にあるので、テストが覚えておく */
   actual = 1;
   ended = false;
@@ -29,16 +31,19 @@ class World {
     /** 今ある、指定した以外のマス */
     const other = async (...not: number[]) =>
       (await api.getBoard(YEAR)).config.squares.find((s) => s.id >= 2 && !not.includes(s.id))!.id;
-    const next = async () => (await api.getBoard()).pieces.find((p) => p.carriedFrom === this.pieceId);
+    /** 絵を登録して、駒を置く */
+    const place = async (year: number) => {
+      const p = await api.registerImage(YEAR, "project", "p.png", png(1));
+      const s = await api.registerImage(YEAR, "skill", "s.png", png(2));
+      this.ended = this.reviewed = this.moved = this.erased = false;
+      return api.addPiece(year, { name: "", projectImageId: p.id, skillImageId: s.id });
+    };
     switch (action) {
       case "A1":
       case "A15": {
-        const p = await api.registerImage(YEAR, "project", "p.png", png(1));
-        const s = await api.registerImage(YEAR, "skill", "s.png", png(2));
-        const piece = await api.addPiece(YEAR, { name: "", projectImageId: p.id, skillImageId: s.id });
+        const piece = await place(YEAR);
         this.pieceId = piece.id;
         this.actual = piece.squareId;
-        this.ended = this.reviewed = this.moved = this.erased = false;
         return;
       }
       case "A2": this.actual = await other((await own()).squareId); return;
@@ -62,25 +67,39 @@ class World {
         expect((await api.getHistory(this.pieceId))[0]!.entries.length).toBeGreaterThan(0);
         this.reviewed = true;
         return;
-      case "A7": await api.startNextYear({ currentYear: YEAR, pieceIds: [this.pieceId] }); return;
-      case "A8": await api.carryOver(this.pieceId); return;
-      case "A9": await api.startNextYear({ currentYear: YEAR, pieceIds: [] }); return;
+      case "A7":
+        await api.startNextYear({ currentYear: YEAR, pieceIds: [this.pieceId] });
+        this.nextId = (await api.getBoard()).pieces.find((p) => p.carriedFrom === this.pieceId)!.id;
+        return;
+      case "A8": this.nextId = (await api.carryOver(this.pieceId)).id; return;
+      case "A9":
+      case "A16": await api.startNextYear({ currentYear: YEAR, pieceIds: [] }); return;
       case "A10":
       case "A14": await api.deletePiece(this.pieceId); this.moved = this.erased = this.reviewed = false; return;
-      case "A11": await api.deletePiece((await next())!.id); return;
+      case "A11": await api.deletePiece(this.nextId); return;
+      case "A17": this.nextId = (await place(YEAR + 1)).id; return;
+      case "A18": {
+        const { config, pieces } = await api.getBoard();
+        const { squareId } = pieces.find((p) => p.id === this.nextId)!;
+        await api.movePiece(this.nextId, config.squares.find((s) => s.id !== squareId)!.id);
+        return;
+      }
+      case "A19":
+        await api.movePiece(this.pieceId, await other(this.actual, (await own()).squareId));
+        this.moved = true; this.erased = false;
+        return;
+      case "A20":
+        expect((await api.getHistory(this.nextId))[0]!.entries.length).toBeGreaterThan(0);
+        this.reviewed = true;
+        return;
+      case "A21":
+        for (const e of (await api.getHistory(this.nextId))[0]!.entries) await api.deleteHistory(e.id);
+        return;
+      case "A22": await api.deletePiece(this.pieceId); this.moved = this.erased = false; return;
+      case "A23": await api.deletePiece(this.nextId); this.reviewed = false; return;
       case "A12":
         for (const e of (await api.getHistory(this.pieceId))[0]!.entries) await api.deleteHistory(e.id);
         this.erased = true;
-        return;
-      case "A13":
-        {
-          // 前の年度の駒を動かしても、実態に合っているかどうかは変わらないものとする
-          const from = (await own()).squareId;
-          const to = await other(from, ...(from === this.actual ? [] : [this.actual]));
-          await api.movePiece(this.pieceId, to);
-          if (from === this.actual) this.actual = to;
-        }
-        this.moved = true; this.erased = false;
         return;
       default: throw new Error(`操作 ${action} のテストがありません`);
     }
@@ -90,13 +109,17 @@ class World {
     const { api } = this.h;
     const piece = (await api.getBoard(YEAR)).pieces.find((p) => p.id === this.pieceId);
     const latest = await api.getBoard();
+    const nextPiece = latest.year === YEAR ? undefined : latest.pieces.find((p) => p.id === this.nextId);
+    const nextHistory = nextPiece ? (await api.getHistory(this.nextId))[0]!.entries : [];
     const history = piece ? (await api.getHistory(this.pieceId))[0]!.entries : [];
     return {
-      案件: !piece ? "なし" : this.ended ? "終了" : "進行中",
+      案件: !piece && !nextPiece ? "なし" : this.ended ? "終了" : "進行中",
+      切り替える前の盤面の駒: piece ? "あり" : "なし",
       駒の位置: piece && piece.squareId !== this.actual ? "古い" : "実態どおり",
       推移の履歴: history.length ? "あり" : "なし",
       年度: latest.year === YEAR ? "今年度" : "次の年度",
-      次の年度の盤面の駒: latest.pieces.some((p) => p.carriedFrom === this.pieceId) ? "あり" : "なし",
+      次の年度の盤面の駒: nextPiece ? "あり" : "なし",
+      次の年度の履歴: nextHistory.length ? "あり" : "なし",
       振り返り: this.reviewed ? "した" : "まだ",
       駒を動かしたこと: this.moved ? "ある" : "ない",
       人が履歴を消したこと: this.erased ? "ある" : "ない",
