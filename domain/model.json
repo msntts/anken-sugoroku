@@ -85,7 +85,10 @@
         "案件": "進行中",
         "切り替える前の盤面の駒": "あり"
       },
-      "origin": "story"
+      "origin": "decision",
+      "source": {
+        "id": "D30"
+      }
     },
     {
       "id": "A2",
@@ -97,7 +100,10 @@
       "set": {
         "駒の位置": "古い"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D01"
+      }
     },
     {
       "id": "A3",
@@ -116,7 +122,10 @@
         "駒を動かしたこと": "ある",
         "人が履歴を消したこと": "ない"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D01"
+      }
     },
     {
       "id": "A4",
@@ -127,7 +136,10 @@
       "set": {
         "案件": "終了"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D08"
+      }
     },
     {
       "id": "A5",
@@ -142,7 +154,10 @@
       "set": {
         "駒の位置": "古い"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D03"
+      }
     },
     {
       "id": "A6",
@@ -154,7 +169,10 @@
       "set": {
         "振り返り": "した"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D02"
+      }
     },
     {
       "id": "A7",
@@ -171,7 +189,10 @@
         "年度": "次の年度",
         "次の年度の盤面の駒": "あり"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D07"
+      }
     },
     {
       "id": "A9",
@@ -187,7 +208,10 @@
       "set": {
         "年度": "次の年度"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D07"
+      }
     },
     {
       "id": "A8",
@@ -204,7 +228,10 @@
       "set": {
         "次の年度の盤面の駒": "あり"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D09"
+      }
     },
     {
       "id": "A10",
@@ -226,7 +253,10 @@
         "駒を動かしたこと": "ない",
         "人が履歴を消したこと": "ない"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D11"
+      }
     },
     {
       "id": "A11",
@@ -240,7 +270,10 @@
         "次の年度の盤面の駒": "なし",
         "次の年度の履歴": "なし"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D11"
+      }
     },
     {
       "id": "A12",
@@ -256,7 +289,10 @@
         "推移の履歴": "なし",
         "人が履歴を消したこと": "ある"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D16"
+      }
     },
     {
       "id": "A14",
@@ -279,7 +315,10 @@
         "駒を動かしたこと": "ない",
         "人が履歴を消したこと": "ない"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D16"
+      }
     },
     {
       "id": "A15",
@@ -292,7 +331,10 @@
         "案件": "進行中",
         "切り替える前の盤面の駒": "あり"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D29"
+      }
     },
     {
       "id": "A16",
@@ -304,7 +346,10 @@
       "set": {
         "年度": "次の年度"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D18"
+      }
     },
     {
       "id": "A17",
@@ -317,7 +362,10 @@
         "案件": "進行中",
         "次の年度の盤面の駒": "あり"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D30"
+      }
     },
     {
       "id": "A18",
@@ -333,7 +381,10 @@
       "set": {
         "次の年度の履歴": "あり"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D14"
+      }
     },
     {
       "id": "A19",
@@ -351,7 +402,10 @@
         "駒を動かしたこと": "ある",
         "人が履歴を消したこと": "ない"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D14"
+      }
     },
     {
       "id": "A20",
@@ -363,7 +417,10 @@
       "set": {
         "振り返り": "した"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D02"
+      }
     },
     {
       "id": "A21",
@@ -378,7 +435,10 @@
       "set": {
         "次の年度の履歴": "なし"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D16"
+      }
     },
     {
       "id": "A22",
@@ -399,7 +459,10 @@
         "駒を動かしたこと": "ない",
         "人が履歴を消したこと": "ない"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D16"
+      }
     },
     {
       "id": "A23",
@@ -419,7 +482,10 @@
         "次の年度の履歴": "なし",
         "振り返り": "まだ"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D11"
+      }
     }
   ],
   "forbidden": [
@@ -432,7 +498,10 @@
         "推移の履歴": "なし",
         "人が履歴を消したこと": "ない"
       },
-      "origin": "answer"
+      "origin": "decision",
+      "source": {
+        "id": "D06"
+      }
     }
   ],
   "ends": [

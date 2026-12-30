@@ -14,7 +14,7 @@
     "e2e": "pnpm --filter @anken/web e2e",
     "typecheck": "pnpm -r typecheck",
     "check": "pnpm typecheck && pnpm test",
-    "model": "python -X utf8 ../.claude/skills/story-loop/scripts/check_model.py domain/model.json --approved domain/approved.json"
+    "model": "python -X utf8 ../.claude/skills/app-build-modelcheck/scripts/check_model.py domain/model.json --approved domain/approved.json"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

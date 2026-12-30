@@ -48,7 +48,7 @@ Node.js 24 以上と pnpm が必要。初回だけ `pnpm install` を実行す�
 apps/web        画面（React）
 apps/server     自宅サーバー（Hono、SQLite、フォルダー）
 packages/core   業務ルールと、2つの境目のインターフェース
-domain/         業務ルールの正。モデル、用語集、テストの一覧
+domain/         何をなぜ作るかの正は spec.md。ほかにモデル、用語集、テストの一覧
 ```
 
 境目は2つで、どちらも `packages/core/src/ports.ts` にある。
